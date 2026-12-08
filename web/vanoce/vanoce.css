@@ -145,18 +145,19 @@ img, video { max-width: 100%; height: auto; display: block; }
 
 .fnm-garland {
   position: absolute;
-  top: -10px;
+  top: -12px;
   left: 0;
   right: 0;
-  height: clamp(115px, 16vw, 220px);
+  height: auto;
+  max-height: 290px;
   z-index: 4;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
 }
 .fnm-garland img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  height: auto;
 }
 .fnm-spark {
   position: absolute;
@@ -174,9 +175,9 @@ img, video { max-width: 100%; height: auto; display: block; }
 @keyframes fnmSpark { 0% { opacity: 0.16; } 100% { opacity: 0.95; } }
 
 .fnm-bough { position: absolute; z-index: 5; pointer-events: none; }
-.fnm-bough--tl { top: -24px; left: -36px; width: clamp(230px, 24vw, 370px); }
-.fnm-bough--tr { top: -24px; right: -36px; width: clamp(230px, 24vw, 370px); transform: scaleX(-1); }
-.fnm-bough--bl { bottom: -26px; left: -34px; width: clamp(210px, 21vw, 330px); }
+.fnm-bough--tl { top: -46px; left: -68px; width: clamp(195px, 18.5vw, 285px); }
+.fnm-bough--tr { top: -28px; right: -42px; width: clamp(230px, 23vw, 355px); transform: scaleX(-1); }
+.fnm-bough--bl { bottom: -52px; left: -64px; width: clamp(180px, 16.5vw, 250px); }
 .fnm-bough--br { bottom: -26px; right: -34px; width: clamp(210px, 21vw, 330px); transform: scaleX(-1); }
 
 .fnm-sway-outer {
@@ -234,8 +235,8 @@ img, video { max-width: 100%; height: auto; display: block; }
 .fnm-content {
   position: relative;
   z-index: 8;
-  max-width: min(650px, 58%);
-  padding: 64px 24px 56px clamp(44px, 7vw, 140px);
+  max-width: min(720px, 60%);
+  padding: 64px 24px 58px clamp(84px, 10.5vw, 178px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -463,7 +464,7 @@ img, video { max-width: 100%; height: auto; display: block; }
 .fnm-pkg-price { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; font-size: 28px; line-height: 1.1; color: var(--fnm-crimson); }
 .fnm-pkg-desc { font-family: "Newsreader", Georgia, serif; font-size: 13.5px; line-height: 1.48; color: var(--fnm-sepia); }
 
-.fnm-kittens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.fnm-kittens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .fnm-kitten-any { grid-column: 1 / -1; display: block; padding: 14px 18px; background: #FBF8F1; border: 1px solid rgba(138, 106, 47, 0.42); cursor: pointer; position: relative; }
 .fnm-kitten-any input, .fnm-kitten-label input { position: absolute; opacity: 0; pointer-events: none; }
 .fnm-kitten-any:has(input:checked) { border-color: var(--fnm-crimson); background: #FFFDF8; box-shadow: inset 3px 0 0 var(--fnm-crimson); }
@@ -581,22 +582,23 @@ img, video { max-width: 100%; height: auto; display: block; }
     min-height: 0;
     flex-direction: column;
     align-items: stretch;
-    padding-top: 255px;
+    padding-top: 282px;
   }
   .fnm-video-stage {
     width: 100%;
-    height: 295px;
+    height: 300px;
     bottom: auto;
     -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
             mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
   }
-  .fnm-garland { height: 92px; }
+  .fnm-garland { max-height: 112px; }
   .fnm-spark--desktop, .fnm-bough--bl, .fnm-bough--br, .fnm-bauble--1, .fnm-bauble--2 { display: none; }
-  .fnm-bough--tl, .fnm-bough--tr { width: 42vw; top: -12px; }
+  .fnm-bough--tl, .fnm-bough--tr { width: 42vw; top: -14px; left: -24px; }
+  .fnm-bough--tr { left: auto; right: -24px; }
   .fnm-bauble--3 { width: 44px; right: 14px; }
   .fnm-bauble--3 .fnm-thread { height: 52px; }
   .fnm-frame { inset: 10px; }
-  .fnm-wax-seal { left: auto; right: 14px; top: 178px; bottom: auto; width: 112px; }
+  .fnm-wax-seal { left: auto; right: 14px; top: 136px; bottom: auto; width: 104px; }
   .fnm-content { max-width: none; width: 100%; padding: 18px 20px 36px; }
   .fnm-colophon { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; width: 100%; }
   .fnm-colophon-item { padding: 8px 0 0; border-left: none; border-top: 1px solid rgba(201, 164, 92, 0.35); }

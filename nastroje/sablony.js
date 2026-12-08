@@ -280,6 +280,11 @@ ${kotata.map((z) => {
       ? 'AT NEW HOME'
       : (jazyk === 'fr' ? 'ADOPTÉE' : 'U NOVÉHO MAJITELE');
     textOdkazu += ` · ${prodSlovo}`;
+  } else if (z.stav === 'chovna' || z.stav === 'chovny') {
+    const chovSlovo = jazyk === 'en'
+      ? 'STAYS FOR BREEDING'
+      : (jazyk === 'fr' ? 'RESTE À L’ÉLEVAGE' : 'ZŮSTÁVÁ V CHOVU');
+    textOdkazu += ` · ${chovSlovo}`;
   }
 
   const stavClass = z.stav === 'volne' ? 'stav-volne' : 'stav-jine';
