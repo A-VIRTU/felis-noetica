@@ -130,6 +130,8 @@
 
 .vk-hero-titleblock {
   flex: 1 1 28rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .vk-kicker {
@@ -182,12 +184,15 @@
   border: 1px solid rgba(231, 194, 104, 0.35);
   border-radius: 8px;
   padding: 0.75rem 1rem;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .vk-bells-svg {
   width: 44px;
   height: 44px;
+  flex: 0 0 44px;
   transform-origin: 50% 6px;
   animation: vkBellSwing 2.6s ease-in-out infinite;
 }
@@ -201,6 +206,9 @@
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.84rem;
   line-height: 1.35;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .vk-countdown strong {
   display: block;
