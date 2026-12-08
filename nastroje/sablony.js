@@ -324,15 +324,11 @@ function fragmentVanoceKotata({ vrhy, zvirata, assety, url }) {
     }
   }
 
-  const volbaPoradit = `<div class="vk-kote vk-kote--libovolne">
-    <label class="vk-kote-label">
-      <input type="radio" name="kote" value="Nechám si poradit (jakékoli volné kotě pod stromek)" checked>
-      <span class="vk-kote-body">
-        <span class="vk-kote-jmeno">Nechám si poradit podle povahy a prostředí doma</span>
-        <span class="vk-kote-meta">Doporučíme nejvhodnější z volných koťat</span>
-      </span>
-    </label>
-  </div>`;
+  const volbaPoradit = `<label class="fnm-kitten-any">
+    <input type="radio" name="kote" value="Nechám si poradit podle povahy a prostředí doma" data-short="Dle doporučení chovatele" checked>
+    <span class="fnm-kitten-any-title">Nechám si poradit podle povahy a prostředí doma</span>
+    <span class="fnm-kitten-any-sub">Doporučíme nejvhodnější z volných koťat obou vrhů.</span>
+  </label>`;
 
   const karty = volna.map(({ z, v, matkaJmeno }) => {
     const vsechnyFotky = assety.filter((x) => x.zvirata && x.zvirata.includes(z.id) && x.typ === 'foto' && x.viditelnost === 'verejne');
@@ -346,20 +342,18 @@ function fragmentVanoceKotata({ vrhy, zvirata, assety, url }) {
     const profilUrl = rok ? `/kotata/${rok}/${slugJmena(z.jmeno)}/index.html` : null;
     const hodnota = `${z.jmeno} (${pohlaviText}, Vrh ${matkaJmeno})`;
 
-    return `<div class="vk-kote">
-    <label class="vk-kote-label">
-      <input type="radio" name="kote" value="${E(hodnota)}">
-      ${src ? `<img class="vk-kote-img" src="${E(src)}" alt="Kotě ${E(z.jmeno)}" loading="lazy">` : ''}
-      <span class="vk-kote-body">
-        <span class="vk-kote-jmeno">${E(z.jmeno)}</span>
-        <span class="vk-kote-meta">${E(pohlaviText)}${zbarveni ? ` · ${E(zbarveni)}` : ''} · Vrh ${E(matkaJmeno)}</span>
-      </span>
+    return `<div class="fnm-kitten">
+    <label class="fnm-kitten-label">
+      <input type="radio" name="kote" value="${E(hodnota)}" data-short="${E(z.jmeno)}">
+      ${src ? `<span class="fnm-cameo"><img src="${E(src)}" alt="Kotě ${E(z.jmeno)}" loading="lazy" decoding="async"></span>` : ''}
+      <span class="fnm-kitten-name">${E(z.jmeno)}</span>
+      <span class="fnm-kitten-meta">${E(pohlaviText.toUpperCase())}${zbarveni ? ` · ${E(zbarveni)}` : ''}</span>
     </label>
-    ${profilUrl ? `<a class="vk-kote-profil" href="${E(profilUrl)}" target="_blank" rel="noopener">profil &rarr;</a>` : ''}
+    ${profilUrl ? `<a class="fnm-kitten-link" href="${E(profilUrl)}" target="_blank" rel="noopener">profil &rarr;</a>` : ''}
   </div>`;
   }).join('\n  ');
 
-  return `<div class="vk-kotata-grid">\n  ${volbaPoradit}\n  ${karty}\n</div>`;
+  return `<div class="fnm-kittens">\n  ${volbaPoradit}\n  ${karty}\n</div>`;
 }
 
 module.exports = { E, T, datum, kotat, rozvrh, figura, stranakMajitele, fragmentKotata, fragmentVanoceKotata };
