@@ -275,6 +275,11 @@ ${kotata.map((z) => {
       ? 'RESERVED'
       : (z.pohlavi === 'M' ? 'REZERVOVANÝ' : 'REZERVOVANÁ');
     textOdkazu += ` · ${rezSlovo}`;
+  } else if (z.stav === 'prodano') {
+    const prodSlovo = jazyk === 'en'
+      ? 'AT NEW HOME'
+      : (jazyk === 'fr' ? 'ADOPTÉE' : 'U NOVÉHO MAJITELE');
+    textOdkazu += ` · ${prodSlovo}`;
   }
 
   const stavClass = z.stav === 'volne' ? 'stav-volne' : 'stav-jine';
@@ -295,4 +300,66 @@ ${kotata.map((z) => {
   }).join('\n\n');
 }
 
-module.exports = { E, T, datum, kotat, rozvrh, figura, stranakMajitele, fragmentKotata };
+// ---------- fragment volných koťat pro vánoční stránku /vanoce/ ----------
+
+function fragmentVanoceKotata({ vrhy, zvirata, assety, url }) {
+  const jm = (id) => { const z = zvirata.find((x) => x.id === id); return z ? z.jmeno : id; };
+  const bezDia = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const slugJmena = (s) => bezDia(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const pohlaviOrder = { M: 1, F: 2 };
+
+  const volna = [];
+  for (const v of vrhy) {
+    if (!v.verejne) continue;
+    const matkaJmeno = jm(v.matka);
+    const zVrhu = zvirata
+      .filter((z) => z.vrh === v.__slug && z.verejne !== false && z.stav === 'volne')
+      .sort((a, b) => {
+        const pA = pohlaviOrder[a.pohlavi] || 9;
+        const pB = pohlaviOrder[b.pohlavi] || 9;
+        return pA !== pB ? pA - pB : a.id.localeCompare(b.id);
+      });
+    for (const z of zVrhu) {
+      volna.push({ z, v, matkaJmeno });
+    }
+  }
+
+  const volbaPoradit = `<div class="vk-kote vk-kote--libovolne">
+    <label class="vk-kote-label">
+      <input type="radio" name="kote" value="Nechám si poradit (jakékoli volné kotě pod stromek)" checked>
+      <span class="vk-kote-body">
+        <span class="vk-kote-jmeno">Nechám si poradit podle povahy a prostředí doma</span>
+        <span class="vk-kote-meta">Doporučíme nejvhodnější z volných koťat</span>
+      </span>
+    </label>
+  </div>`;
+
+  const karty = volna.map(({ z, v, matkaJmeno }) => {
+    const vsechnyFotky = assety.filter((x) => x.zvirata && x.zvirata.includes(z.id) && x.typ === 'foto' && x.viditelnost === 'verejne');
+    const a = assety.find((x) => x.hlavni === z.id && x.typ === 'foto' && x.viditelnost === 'verejne')
+           || assety.find((x) => x.zvirata && x.zvirata.includes(z.id) && x.typ === 'foto' && x.viditelnost === 'verejne' && x.soubor.includes('detail'))
+           || vsechnyFotky[0];
+    const src = a ? url(a.soubor, '/') : '';
+    const zbarveni = T(z.zbarveni, 'cs') || '';
+    const pohlaviText = z.pohlavi === 'M' ? 'kocour' : 'kočka';
+    const rok = (z.narozeni || v.narozeni || '').slice(0, 4);
+    const profilUrl = rok ? `/kotata/${rok}/${slugJmena(z.jmeno)}/index.html` : null;
+    const hodnota = `${z.jmeno} (${pohlaviText}, Vrh ${matkaJmeno})`;
+
+    return `<div class="vk-kote">
+    <label class="vk-kote-label">
+      <input type="radio" name="kote" value="${E(hodnota)}">
+      ${src ? `<img class="vk-kote-img" src="${E(src)}" alt="Kotě ${E(z.jmeno)}" loading="lazy">` : ''}
+      <span class="vk-kote-body">
+        <span class="vk-kote-jmeno">${E(z.jmeno)}</span>
+        <span class="vk-kote-meta">${E(pohlaviText)}${zbarveni ? ` · ${E(zbarveni)}` : ''} · Vrh ${E(matkaJmeno)}</span>
+      </span>
+    </label>
+    ${profilUrl ? `<a class="vk-kote-profil" href="${E(profilUrl)}" target="_blank" rel="noopener">profil &rarr;</a>` : ''}
+  </div>`;
+  }).join('\n  ');
+
+  return `<div class="vk-kotata-grid">\n  ${volbaPoradit}\n  ${karty}\n</div>`;
+}
+
+module.exports = { E, T, datum, kotat, rozvrh, figura, stranakMajitele, fragmentKotata, fragmentVanoceKotata };

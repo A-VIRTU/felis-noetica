@@ -1,0 +1,550 @@
+/* Felis Noetica — Vánoční kampaň 2026 (/vanoce/) */
+
+:root {
+  --xmas-spruce: #0e261b;
+  --xmas-spruce-deep: #081811;
+  --xmas-burgundy: #7a141f;
+  --xmas-burgundy-bright: #a31d2b;
+  --xmas-gold: #e7c268;
+  --xmas-gold-soft: #f7e4ad;
+  --xmas-cream: #fbf8f1;
+}
+
+.vk-page {
+  background: var(--papir);
+  color: var(--text);
+  overflow-x: clip;
+}
+
+/* ---------- Vánoční hero pás ---------- */
+.vk-hero {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 82% 22%, rgba(163, 29, 43, 0.45), transparent 52%),
+              linear-gradient(135deg, var(--xmas-spruce-deep) 0%, var(--xmas-spruce) 55%, #1c2c20 100%);
+  color: var(--xmas-cream);
+  padding: 2.8rem 0 2.6rem;
+  border-bottom: 3px solid var(--xmas-gold);
+}
+
+.vk-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 4;
+  border-top: 2px solid #2b261d;
+}
+
+.vk-bulb {
+  width: 11px;
+  height: 15px;
+  border-radius: 50% 50% 45% 45%;
+  margin-top: 3px;
+  animation: vkBulbBlink 1.5s infinite alternate;
+  box-shadow: 0 0 12px currentColor;
+}
+.vk-bulb:nth-child(4n+1) { background: #ffdf6b; color: #ffdf6b; animation-delay: 0s; }
+.vk-bulb:nth-child(4n+2) { background: #ff4757; color: #ff4757; animation-delay: 0.35s; }
+.vk-bulb:nth-child(4n+3) { background: #2ed573; color: #2ed573; animation-delay: 0.7s; }
+.vk-bulb:nth-child(4n+4) { background: #ff9f43; color: #ff9f43; animation-delay: 1.05s; }
+
+@keyframes vkBulbBlink {
+  0%, 35% { opacity: 0.42; transform: scale(0.92); filter: brightness(0.75); }
+  100% { opacity: 1; transform: scale(1.08); filter: brightness(1.25); }
+}
+
+/* Padající sníh pouze v hero pásu */
+.vk-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background-image:
+    radial-gradient(2px 2px at 14% 20%, rgba(255,255,255,0.72) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 38% 60%, rgba(255,255,255,0.6) 50%, transparent 100%),
+    radial-gradient(2px 2px at 66% 30%, rgba(255,255,255,0.75) 50%, transparent 100%),
+    radial-gradient(3px 3px at 85% 75%, rgba(255,255,255,0.55) 50%, transparent 100%),
+    radial-gradient(2px 2px at 52% 88%, rgba(255,255,255,0.65) 50%, transparent 100%);
+  background-size: 260px 260px;
+  animation: vkSnowDrift 16s linear infinite;
+  opacity: 0.65;
+}
+
+@keyframes vkSnowDrift {
+  0% { background-position: 0 -260px; }
+  100% { background-position: 45px 260px; }
+}
+
+.vk-obal-siroky {
+  max-width: 68rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  position: relative;
+  z-index: 5;
+}
+
+.vk-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1.4rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+}
+
+.vk-topbar a {
+  color: var(--xmas-gold-soft);
+  border-bottom: 1px solid rgba(231, 194, 104, 0.4);
+}
+.vk-topbar a:hover { color: #ffffff; border-bottom-color: #ffffff; }
+
+.vk-topbar-tel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(231, 194, 104, 0.55) !important;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-weight: 500;
+  color: #fff !important;
+}
+
+.vk-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.vk-hero-titleblock {
+  flex: 1 1 28rem;
+}
+
+.vk-kicker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--xmas-gold);
+  margin: 0 0 0.65rem;
+}
+
+.vk-badge-urgency {
+  display: inline-block;
+  background: var(--xmas-burgundy-bright);
+  color: #fff;
+  padding: 0.22rem 0.6rem;
+  border-radius: 3px;
+  border: 1px solid rgba(231, 194, 104, 0.6);
+  font-weight: 600;
+}
+
+.vk-h1 {
+  font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3.45rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.7rem;
+  color: #ffffff;
+}
+
+.vk-hero-lead {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(1.12rem, 2.2vw, 1.42rem);
+  line-height: 1.4;
+  color: var(--xmas-gold-soft);
+  margin: 0;
+  max-width: 44rem;
+}
+
+.vk-bells-box {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(231, 194, 104, 0.35);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  flex: 0 0 auto;
+}
+
+.vk-bells-svg {
+  width: 44px;
+  height: 44px;
+  transform-origin: 50% 6px;
+  animation: vkBellSwing 2.6s ease-in-out infinite;
+}
+
+@keyframes vkBellSwing {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(8deg); }
+}
+
+.vk-countdown {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+.vk-countdown strong {
+  display: block;
+  color: var(--xmas-gold);
+  font-size: 1rem;
+}
+
+/* ---------- Hlavní mřížka hned nahoře (#objednavka + video/přehled) ---------- */
+.vk-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.95fr);
+  gap: 2rem;
+  align-items: start;
+  margin-top: 2rem;
+  margin-bottom: 3rem;
+}
+
+@media (max-width: 900px) {
+  .vk-main-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-top: 1.4rem;
+  }
+}
+
+.vk-card {
+  background: #ffffff;
+  border: 1px solid var(--linka);
+  border-top: 4px solid var(--xmas-burgundy);
+  border-radius: 6px;
+  padding: 1.5rem 1.5rem 1.75rem;
+  box-shadow: 0 12px 32px rgba(46, 43, 39, 0.08);
+}
+
+@media (max-width: 480px) {
+  .vk-card { padding: 1.15rem 1rem 1.35rem; }
+}
+
+.vk-card-title {
+  font-family: "Archivo", sans-serif;
+  font-weight: 800;
+  font-size: 1.45rem;
+  margin: 0 0 0.35rem;
+  color: var(--text);
+}
+
+.vk-card-sub {
+  font-size: 0.95rem;
+  color: var(--text-tichy);
+  margin: 0 0 1.2rem;
+  line-height: 1.5;
+}
+
+/* Záložky (Objednávka / Zavolejte mi) */
+.vk-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  background: var(--papir-tmavsi);
+  padding: 0.3rem;
+  border-radius: 6px;
+}
+
+.vk-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.65rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  min-height: 44px;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.vk-tab[aria-selected="true"] {
+  background: var(--xmas-burgundy);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(122, 20, 31, 0.25);
+}
+
+.vk-tabpanel[hidden] { display: none; }
+
+/* Formulářové skupiny */
+.vk-group { margin-bottom: 1.15rem; }
+.vk-label {
+  display: block;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 0.45rem;
+  font-weight: 500;
+}
+
+.vk-input, .vk-select, .vk-textarea {
+  width: 100%;
+  font-family: "Petrona", Georgia, serif;
+  font-size: 1rem;
+  color: var(--text);
+  background: #fdfcf9;
+  border: 1px solid #cfc8bc;
+  border-radius: 4px;
+  padding: 0.65rem 0.8rem;
+  min-height: 44px;
+}
+
+.vk-input:focus, .vk-select:focus, .vk-textarea:focus {
+  outline: 2px solid var(--xmas-burgundy);
+  border-color: var(--xmas-burgundy);
+}
+
+.vk-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+@media (max-width: 560px) {
+  .vk-row-2 { grid-template-columns: 1fr; }
+}
+
+/* Varianty ceny */
+.vk-varianty {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.vk-var {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border: 1px solid #d7d1c6;
+  background: #fcfaf5;
+  padding: 0.7rem 0.85rem;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.vk-var:has(input:checked) {
+  border-color: var(--xmas-burgundy);
+  background: #fff6f4;
+  box-shadow: inset 3px 0 0 var(--xmas-burgundy);
+}
+.vk-var input { margin-top: 0.28rem; accent-color: var(--xmas-burgundy); }
+.vk-var-title { font-weight: 600; display: block; font-size: 0.98rem; line-height: 1.35; }
+.vk-var-price { font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--xmas-burgundy); font-weight: 700; }
+.vk-var-desc { display: block; font-size: 0.86rem; color: var(--text-tichy); line-height: 1.4; margin-top: 0.15rem; }
+
+/* Výběr koťat generovaný z data/ */
+.vk-kotata-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+@media (max-width: 560px) {
+  .vk-kotata-grid { grid-template-columns: 1fr; }
+}
+
+.vk-kote {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  border: 1px solid #d7d1c6;
+  background: #fdfcf9;
+  border-radius: 5px;
+  padding: 0.45rem 0.6rem;
+}
+.vk-kote--libovolne { grid-column: 1 / -1; background: #f8f4ea; }
+.vk-kote:has(input:checked) {
+  border-color: var(--xmas-spruce);
+  background: #f1f7f3;
+  box-shadow: inset 3px 0 0 var(--xmas-spruce);
+}
+
+.vk-kote-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.vk-kote-label input { accent-color: var(--xmas-spruce); flex: 0 0 auto; }
+.vk-kote-img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex: 0 0 44px;
+}
+.vk-kote-body { min-width: 0; line-height: 1.25; }
+.vk-kote-jmeno { display: block; font-weight: 600; font-size: 0.94rem; }
+.vk-kote-meta { display: block; font-size: 0.78rem; color: var(--text-tichy); }
+.vk-kote-profil {
+  flex: 0 0 auto;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--trava);
+  white-space: nowrap;
+}
+
+.vk-submit {
+  width: 100%;
+  appearance: none;
+  border: 2px solid var(--xmas-gold);
+  background: linear-gradient(135deg, var(--xmas-burgundy) 0%, var(--xmas-burgundy-bright) 100%);
+  color: #ffffff;
+  font-family: "Archivo", sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.9rem 1.2rem;
+  border-radius: 5px;
+  min-height: 50px;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.vk-submit:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.vk-submit:disabled { opacity: 0.65; cursor: wait; transform: none; }
+
+.vk-status {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 5px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.vk-status[hidden] { display: none; }
+.vk-status--ok { background: #eaf6ee; border: 1px solid #4c9a68; color: #164427; }
+.vk-status--err { background: #fdecec; border: 1px solid #c94a4a; color: #6e1515; }
+
+.vk-footnote {
+  margin: 0.9rem 0 0;
+  font-size: 0.86rem;
+  font-style: italic;
+  color: var(--text-tichy);
+  line-height: 1.45;
+}
+
+/* Skrytý honeypot */
+.vk-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Pravý sloupec: video + výbava + přímý telefon */
+.vk-side { display: grid; gap: 1.25rem; }
+
+.vk-video-box {
+  background: #0b1912;
+  border: 2px solid var(--xmas-gold);
+  border-radius: 6px;
+  overflow: hidden;
+  color: #f7f4ec;
+}
+.vk-video-box video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: none;
+  border-radius: 0;
+}
+.vk-video-cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.95rem;
+  font-size: 0.86rem;
+  color: var(--xmas-gold-soft);
+}
+
+.vk-chime-btn {
+  appearance: none;
+  background: rgba(231, 194, 104, 0.16);
+  color: var(--xmas-gold-soft);
+  border: 1px solid rgba(231, 194, 104, 0.5);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  cursor: pointer;
+  min-height: 36px;
+}
+.vk-chime-btn:hover { background: rgba(231, 194, 104, 0.28); }
+
+.vk-allinone {
+  background: #fffdf8;
+  border: 1px solid var(--linka);
+  border-radius: 6px;
+  padding: 1.25rem 1.3rem;
+}
+
+.vk-allinone h2 {
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.vk-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.96rem;
+  line-height: 1.45;
+}
+.vk-checklist li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+}
+.vk-checklist li::before {
+  content: "✓";
+  color: var(--xmas-burgundy);
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+
+.vk-direct-box {
+  background: var(--papir-tmavsi);
+  border: 1px solid var(--linka);
+  border-radius: 6px;
+  padding: 1.15rem 1.3rem;
+  font-size: 0.95rem;
+}
+.vk-direct-box strong { font-family: "Newsreader", serif; font-size: 1.15rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vk-bulb, .vk-snow, .vk-bells-svg {
+    animation: none !important;
+  }
+}

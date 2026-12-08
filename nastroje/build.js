@@ -70,8 +70,9 @@ function uklidDist(dir = '') {
 function kopirujStrom(zdroj, cil, vynech = new Set()) {
   if (!fs.existsSync(zdroj)) return;
   for (const f of fs.readdirSync(zdroj, { withFileTypes: true })) {
+    const rel = path.normalize(path.join(cil, f.name));
     if (f.isDirectory()) kopirujStrom(path.join(zdroj, f.name), path.join(cil, f.name), vynech);
-    else if (!vynech.has(path.join(cil, f.name))) kopiruj(path.join(zdroj, f.name), path.join(cil, f.name));
+    else if (!vynech.has(rel)) kopiruj(path.join(zdroj, f.name), rel);
   }
 }
 
@@ -137,13 +138,14 @@ async function main() {
   const url = adresa(d);
 
   // --- 1. ruční stránky + statika ---
-  const RUCNI = { 'index.html': 'cs', 'chov.html': 'cs', 'en.html': 'en', 'fr.html': 'fr', '404.html': 'cs' };
-  kopirujStrom(WEB, '', new Set(Object.keys(RUCNI)));
+  const RUCNI = { 'index.html': 'cs', 'chov.html': 'cs', 'en.html': 'en', 'fr.html': 'fr', '404.html': 'cs', 'vanoce/index.html': 'cs' };
+  kopirujStrom(WEB, '', new Set(Object.keys(RUCNI).map((k) => path.normalize(k))));
   for (const [soubor, jazyk] of Object.entries(RUCNI)) {
     const zdroj = path.join(WEB, soubor);
     if (!fs.existsSync(zdroj)) continue;
     let html = fs.readFileSync(zdroj, 'utf8');
     html = vloz(html, 'kotata', S.fragmentKotata({ vrhy: d.vrhy, zvirata: d.zvirata, assety: d.assety, jazyk, url }));
+    html = vloz(html, 'vanoce-kotata', S.fragmentVanoceKotata({ vrhy: d.vrhy, zvirata: d.zvirata, assety: d.assety, url }));
     zapis(soubor, html);
   }
 
