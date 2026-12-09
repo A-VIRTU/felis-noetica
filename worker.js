@@ -1,6 +1,8 @@
 // Cloudflare Worker pro felisnoetica.cz
 // Obsluhuje dynamické API (/api/rezervace, /api/vanoce), povolené přesměrování
 // a všechny ostatní požadavky směruje na statické assety v dist/.
+// Veškeré objednávky a rezervace ukládá do neveřejné evidence na Teletníku (runarov.cz/teletnik)
+// a okamžitě odesílá e-mailem na viktor.lostak@avirtu.net.
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -8,6 +10,9 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400',
 };
+
+const TELETNIK_ORDER_ENDPOINT = 'https://runarov.cz/teletnik/wp-content/themes/kreativum-golden/felis-order-notify.php';
+const TELETNIK_ORDER_TOKEN = 'fn2026_xmas_8f4c9a2e7b1d603f5e8a9c4b2d7e1f0a';
 
 function jsonResp(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -28,28 +33,27 @@ async function parseBody(request) {
   return null;
 }
 
-function getWpAuthHeader(env) {
-  const raw = (env && env.WP_AUTH) ? env.WP_AUTH : 'viktorlostak:2vw2 mHxn LZur yYPd GQMO ltk4';
-  return 'Basic ' + btoa(raw);
-}
-
-async function ulozDoWp(env, { authorName, authorEmail, commentContent, userAgent }) {
-  const wpRes = await fetch('https://probystrc.cz/wp-json/wp/v2/comments', {
+async function ulozAOdesliNaTeletnik(env, { subject, body, authorName, authorEmail, replyTo, userAgent }) {
+  const endpoint = (env && env.TELETNIK_ORDER_ENDPOINT) ? env.TELETNIK_ORDER_ENDPOINT : TELETNIK_ORDER_ENDPOINT;
+  const token = (env && env.TELETNIK_ORDER_TOKEN) ? env.TELETNIK_ORDER_TOKEN : TELETNIK_ORDER_TOKEN;
+  const res = await fetch(endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': getWpAuthHeader(env),
-      'User-Agent': userAgent,
+      'X-Felis-Notify-Token': token,
+      'User-Agent': userAgent || 'FelisNoetica/1.0',
     },
     body: JSON.stringify({
-      post: 2243,
+      subject,
+      body,
       author_name: authorName,
       author_email: authorEmail,
-      status: 'approved',
-      content: commentContent,
+      reply_to: replyTo || '',
+      user_agent: userAgent || 'FelisNoetica/1.0',
+      save: true,
     }),
   });
-  return wpRes;
+  return res;
 }
 
 export default {
@@ -94,6 +98,8 @@ export default {
 
         let authorName = '';
         let authorEmail = 'vanoce@felisnoetica.cz';
+        let replyTo = '';
+        let mailSubject = '';
         let commentContent = '';
 
         if (rezim === 'zavolejte') {
@@ -106,9 +112,11 @@ export default {
           authorName = jmeno || 'Vánoční rychlý kontakt';
           if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kontakt)) {
             authorEmail = kontakt;
+            replyTo = kontakt;
           }
+          mailSubject = `[Felis Noetica] Vánoční rychlý kontakt: ${authorName}`;
           commentContent = [
-            '🎄 VÁNOČNÍ RYCHLÝ KONTAKT (/vanoce/)',
+            'VÁNOČNÍ RYCHLÝ KONTAKT (/vanoce/)',
             `Kontakt: ${kontakt}`,
             `Jméno: ${jmeno || '—'}`,
             `Vzkaz: ${vzkaz || '—'}`,
@@ -134,9 +142,13 @@ export default {
           }
 
           authorName = jmeno;
-          if (email) authorEmail = email;
+          if (email) {
+            authorEmail = email;
+            replyTo = email;
+          }
+          mailSubject = `[Felis Noetica] Vánoční objednávka kotěte: ${jmeno}`;
           commentContent = [
-            '🎄 VÁNOČNÍ OBJEDNÁVKA KOTĚTE (/vanoce/)',
+            'VÁNOČNÍ OBJEDNÁVKA KOTĚTE (/vanoce/)',
             `Zájemce: ${jmeno}`,
             `Telefon: ${telefon || '—'}`,
             `E-mail: ${email || '—'}`,
@@ -153,21 +165,23 @@ export default {
           ].filter((x) => x !== undefined).join('\n');
         }
 
-        const wpRes = await ulozDoWp(env, {
+        const res = await ulozAOdesliNaTeletnik(env, {
+          subject: mailSubject,
+          body: commentContent,
           authorName,
           authorEmail,
-          commentContent,
+          replyTo,
           userAgent: 'FelisNoetica-Vanoce/1.0',
         });
 
-        if (!wpRes.ok) {
-          const errText = await wpRes.text();
-          console.error('WP API /api/vanoce error:', wpRes.status, errText);
+        if (!res.ok) {
+          const errText = await res.text();
+          console.error('Teletnik /api/vanoce error:', res.status, errText);
           return jsonResp({ ok: false, error: 'Chyba při ukládání do systému. Zavolejte prosím přímo na 604 761 154.' }, 502);
         }
 
-        const wpData = await wpRes.json();
-        return jsonResp({ ok: true, id: wpData.id }, 200);
+        const resData = await res.json();
+        return jsonResp({ ok: true, id: resData.id || 0 }, 200);
       } catch (err) {
         console.error('Vanoce endpoint error:', err);
         return jsonResp({ ok: false, error: 'Neočekávaná chyba serveru při zpracování objednávky.' }, 500);
@@ -196,42 +210,42 @@ export default {
             return jsonResp({ ok: false, error: 'Vyplňte prosím jméno, e-mail i telefon.' }, 400);
           }
 
-          // Základní ověření e-mailu
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return jsonResp({ ok: false, error: 'Zadejte prosím platnou e-mailovou adresu.' }, 400);
           }
 
-          // Sestavení obsahu komentáře
           const casZaznamu = new Date().toLocaleString('cs-CZ', { timeZone: 'Europe/Prague' });
-          const radky = [
+          const commentContent = [
+            'PŘEDBĚŽNÁ REZERVACE KOTĚTE 2027',
             `Zájemce: ${jmeno}`,
             `E-mail: ${email}`,
             `Telefon: ${telefon}`,
             `Preference: ${preference || 'Nerozhoduje / poradím se'}`,
-            ``,
-            `Poznámka / vzkaz:`,
+            '',
+            'Poznámka / vzkaz:',
             poznamka ? poznamka : '—',
-            ``,
-            `---`,
-            `Předběžná rezervace z webu felisnoetica.cz přijata: ${casZaznamu}`
-          ];
-          const commentContent = radky.join('\n');
+            '',
+            '---',
+            `Přijato z webu felisnoetica.cz: ${casZaznamu}`,
+          ].join('\n');
 
-          const wpRes = await ulozDoWp(env, {
+          const res = await ulozAOdesliNaTeletnik(env, {
+            subject: `[Felis Noetica] Předběžná rezervace 2027: ${jmeno}`,
+            body: commentContent,
             authorName: jmeno,
             authorEmail: email,
-            commentContent,
+            replyTo: email,
             userAgent: 'FelisNoetica-Rezervace/1.0',
           });
 
-          if (!wpRes.ok) {
-            const errText = await wpRes.text();
-            console.error('WP API error:', wpRes.status, errText);
+          if (!res.ok) {
+            const errText = await res.text();
+            console.error('Teletnik /api/rezervace error:', res.status, errText);
             return jsonResp({ ok: false, error: 'Chyba při ukládání do systému.' }, 502);
           }
 
-          const wpData = await wpRes.json();
-          return jsonResp({ ok: true, id: wpData.id }, 200);
+          const resData = await res.json();
+          return jsonResp({ ok: true, id: resData.id || 0 }, 200);
         } catch (err) {
           console.error('Rezervace endpoint error:', err);
           return jsonResp({ ok: false, error: 'Neočekávaná chyba serveru při zpracování rezervace.' }, 500);
